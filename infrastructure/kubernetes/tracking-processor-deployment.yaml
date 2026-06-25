@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tracking-processor-service
+  namespace: kineton
+spec:
+  ports:
+    - port: 8081
+      targetPort: 8081
+  selector:
+    app: tracking-processor
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tracking-processor
+  namespace: kineton
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tracking-processor
+  template:
+    metadata:
+      labels:
+        app: tracking-processor
+    spec:
+      containers:
+        - name: tracking-processor
+          image: asia-south1-docker.pkg.dev/project-c5927d7d-221a-44af-a31/kineton/tracking-processor:latest
+          ports:
+            - containerPort: 8081
+          env:
+            - name: REDIS_HOST
+              value: redis-service
+            - name: PORT
+              value: "8081"

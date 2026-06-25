@@ -1,0 +1,61 @@
+version: '3.3'
+
+services:
+  api-server:
+    build: ./backend/api-server
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=postgres-service
+      - DB_PASSWORD=${DB_PASSWORD}
+      - REDIS_URL=redis://redis-service:6379
+      - CORS_ORIGIN=${CORS_ORIGIN}
+    depends_on:
+      - postgres-service
+      - redis-service
+
+  tracking-processor:
+    build: ./backend/tracking-processor
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOST=redis-service
+    depends_on:
+      - redis-service
+
+  composer:
+    build: ./backend/composer
+    ports:
+      - "8082:8082"
+    environment:
+      - REDIS_HOST=redis-service
+    depends_on:
+      - redis-service
+
+  metering:
+    build: ./backend/metering
+    ports:
+      - "8083:8083"
+    environment:
+      - DB_HOST=postgres-service
+      - DB_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - postgres-service
+
+  postgres-service:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=kineton
+      - POSTGRES_USER=kineton_admin
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis-service:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
